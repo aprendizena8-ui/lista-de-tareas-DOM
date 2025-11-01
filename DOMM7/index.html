@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor de Tareas</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #d7f8e2, #b2f1c2);
+      margin: 0;
+      padding: 0;
+      transition: background 0.4s, color 0.4s;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      background-color: #43a047;
+      color: white;
+      text-align: center;
+      padding: 25px;
+      font-size: 28px;
+      font-weight: bold;
+      width: 100%;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      letter-spacing: 1px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      margin-top: 40px;
+      padding: 30px;
+      width: 90%;
+      max-width: 450px;
+      text-align: center;
+      transition: background 0.4s;
+    }
+
+    input[type="text"] {
+      padding: 12px;
+      width: 70%;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #43a047;
+      outline: none;
+      box-shadow: 0 0 5px rgba(67, 160, 71, 0.4);
+    }
+
+    button {
+      padding: 10px 18px;
+      background-color: #43a047;
+      border: none;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #2e7d32;
+      transform: scale(1.05);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 25px;
+    }
+
+    li {
+      background: #f8f8f8;
+      padding: 12px 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      transition: 0.3s;
+      animation: fadeIn 0.5s ease;
+    }
+
+    li:hover {
+      transform: translateY(-3px);
+      background-color: #e8f5e9;
+    }
+
+    li.completada {
+      text-decoration: line-through;
+      color: #999;
+      background-color: #dcedc8;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .dark-mode {
+      background: linear-gradient(135deg, #0b2b18, #1b4d2b);
+      color: #f1f1f1;
+    }
+
+    .dark-mode .container {
+      background: #1f1f1f;
+      color: white;
+    }
+
+    .dark-mode li {
+      background: #2e2e2e;
+      color: white;
+    }
+
+    .dark-mode li:hover {
+      background: #3b3b3b;
+    }
+
+    .dark-mode li.completada {
+      background: #444;
+      color: #aaa;
+    }
+
+    #modoOscuroBtn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background-color: white;
+      color: #333;
+      border-radius: 20px;
+      padding: 8px 18px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      transition: 0.3s;
+    }
+
+    #modoOscuroBtn:hover {
+      background-color: #f0f0f0;
+    }
+
+    #modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      transition: 0.3s;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      text-align: center;
+      width: 300px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      animation: aparecer 0.4s ease;
+    }
+
+    @keyframes aparecer {
+      from {transform: scale(0.8); opacity: 0;}
+      to {transform: scale(1); opacity: 1;}
+    }
+
+    .modal-content input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    .dark-mode .modal-content {
+      background: #333;
+      color: white;
+    }
+
+    #contador {
+      font-size: 16px;
+      font-weight: bold;
+      color: #388e3c;
+      margin-top: 8px;
+    }
+
+    .dark-mode #contador {
+      color: #9ccc65;
+    }
+  </style>
+</head>
+<body>
+  <header> Gestor de Tareas</header>
+
+  <button id="modoOscuroBtn"> Modo Oscuro</button>
+
+  <div class="container">
+    <h2>Organiza tu día</h2>
+    <p id="contador">Pendientes: 0 | Completadas: 0</p>
+
+    <input type="text" id="nuevaTarea" placeholder="Escribe una nueva tarea...">
+    <button id="agregarBtn">Agregar</button>
+
+    <ul id="listaTareas"></ul>
+  </div>
+
+  <div id="modal">
+    <div class="modal-content">
+      <h3>Editar tarea</h3>
+      <input type="text" id="editarInput">
+      <button onclick="guardarEdicion()">Guardar</button>
+      <button onclick="cerrarModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+  const input = document.querySelector("#nuevaTarea");
+  const btnAgregar = document.querySelector("#agregarBtn");
+  const lista = document.querySelector("#listaTareas");
+  const contador = document.querySelector("#contador");
+  const modoOscuroBtn = document.querySelector("#modoOscuroBtn");
+
+  //  contador
+  function actualizarContador() {
+    const pendientes = lista.querySelectorAll("li:not(.completada)").length;
+    contador.textContent = `Tareas pendientes: ${pendientes}`;
+  }
+
+  //  agregar tarea
+  function agregarTarea() {
+    const texto = input.value.trim();
+    if (texto === "") {
+      alert("Por favor, escribe una tarea antes de agregar.");
+      input.focus();
+      return;
+    }
+
+    const nuevaTarea = document.createElement("li");
+    nuevaTarea.textContent = texto;
+
+    //  dataset (identificador único)
+    nuevaTarea.dataset.id = Date.now();
+
+    // botones
+    const contenedorBtns = document.createElement("div");
+
+    const btnCompletada = document.createElement("button");
+    btnCompletada.textContent = "✅";
+    btnCompletada.classList.add("completar");
+
+    const btnEditar = document.createElement("button");
+    btnEditar.textContent = "✏️";
+    btnEditar.classList.add("editar");
+
+    const btnEliminar = document.createElement("button");
+    btnEliminar.textContent = "🗑️";
+    btnEliminar.classList.add("eliminar");
+
+    // insertar botones
+    contenedorBtns.append(btnCompletada, btnEditar, btnEliminar);
+    nuevaTarea.appendChild(contenedorBtns);
+
+    lista.appendChild(nuevaTarea);
+    input.value = "";
+    actualizarContador();
+    input.focus();
+  }
+
+  //  delegación de eventos (un solo listener para toda la lista)
+  lista.addEventListener("click", (e) => {
+    const li = e.target.closest("li");
+    if (!li) return;
+
+    if (e.target.classList.contains("completar")) {
+      li.classList.toggle("completada");
+    }
+
+    if (e.target.classList.contains("editar")) {
+      const nuevoTexto = prompt("Editar tarea:", li.firstChild.textContent.trim());
+      if (nuevoTexto && nuevoTexto.trim() !== "") {
+        li.firstChild.textContent = nuevoTexto.trim();
+      }
+    }
+
+    if (e.target.classList.contains("eliminar")) {
+      li.remove();
+    }
+
+    actualizarContador();
+  });
+
+  //  evento de teclado (Enter para agregar)
+  input.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") agregarTarea();
+  });
+
+  //  modo oscuro
+  modoOscuroBtn.addEventListener("click", () => {
+    document.body.classList.toggle("dark-mode");
+  });
+
+  // inicializar contador
+  actualizarContador();
+</script>
+
+</body>
+</html>
